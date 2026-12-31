@@ -1,31 +1,31 @@
 /** Vai trò trong lab. Thứ tự ở đây là thứ tự hiển thị. */
 export const roles = {
-  lead: { one: 'Trưởng lab', many: 'Trưởng lab' },
-  advisor: { one: 'Cố vấn', many: 'Cố vấn' },
-  researcher: { one: 'Nghiên cứu viên', many: 'Nghiên cứu viên' },
-  engineer: { one: 'Kỹ sư AI', many: 'Kỹ sư AI' },
-  student: { one: 'Sinh viên nghiên cứu', many: 'Sinh viên nghiên cứu' },
-  collaborator: { one: 'Cộng tác viên', many: 'Cộng tác viên' },
-  alumni: { one: 'Cựu thành viên', many: 'Cựu thành viên' },
+  lead: { one: 'Lab Lead', many: 'Lab Lead' },
+  advisor: { one: 'Advisor', many: 'Advisors' },
+  researcher: { one: 'Researcher', many: 'Researchers' },
+  engineer: { one: 'AI Engineer', many: 'AI Engineers' },
+  student: { one: 'Student Researcher', many: 'Student Researchers' },
+  collaborator: { one: 'Collaborator', many: 'Collaborators' },
+  alumni: { one: 'Alumni', many: 'Alumni' },
 } as const;
 export type Role = keyof typeof roles;
 
 export const publicationTypes = {
-  journal: 'Tạp chí',
-  conference: 'Hội nghị',
+  journal: 'Journal',
+  conference: 'Conference',
   workshop: 'Workshop',
-  preprint: 'Bản thảo',
-  thesis: 'Luận văn',
+  preprint: 'Preprint',
+  thesis: 'Thesis',
 } as const;
 
 export const announcementKinds = {
-  news: 'Tin lab',
-  event: 'Sự kiện',
-  recruitment: 'Tuyển thành viên',
+  news: 'Lab news',
+  event: 'Event',
+  recruitment: 'Join us',
 } as const;
 
 export const honorKinds = {
-  award: 'Giải thưởng',
-  recognition: 'Ghi nhận',
-  milestone: 'Cột mốc',
+  award: 'Award',
+  recognition: 'Recognition',
+  milestone: 'Milestone',
 } as const;

@@ -1,0 +1,20 @@
+---
+import { breadcrumb } from '../../lib/seo';
+import Base from '../../layouts/Base.astro';
+import Isotope from '../../components/Isotope.astro';
+import NoticeRow from '../../components/NoticeRow.astro';
+import AddLink from '../../components/AddLink.astro';
+import Empty from '../../components/Empty.astro';
+import { getAnnouncements } from '../../lib/content';
+const list = await getAnnouncements();
+---
+<Base title="Announcements" description="Lab news, accepted papers, events and openings at IsotopeLabs, the AI research lab of Mikademy." jsonLd={[breadcrumb(['Announcements', '/announcements/'])]}>
+  <div class="wrap">
+    <header class="page-head">
+      <div><h1>Announcements</h1><p>Lab news, upcoming events and openings.</p><AddLink dir="announcements" text="Add a new announcement here" /></div>
+      <Isotope seed="iso-e" neutrons={5} mood="wow" />
+    </header>
+    {list.length === 0 ? <Empty text="No announcements yet" dir="announcements" /> : <div class="panel rows">{list.map((n) => <NoticeRow entry={n} heading="h2" />)}</div>}
+  </div>
+</Base>
+<style>.rows { overflow: hidden; } .rows > :global(* + *) { border-top: 2px solid var(--mist); }</style>

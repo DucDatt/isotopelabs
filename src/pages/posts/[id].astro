@@ -1,0 +1,40 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { authorsLd, breadcrumb, publisher } from '../../lib/seo';
+import Base from '../../layouts/Base.astro';
+import People from '../../components/People.astro';
+import { getPosts, people, formatDate, isoDate, editUrl } from '../../lib/content';
+export async function getStaticPaths() {
+  return (await getPosts()).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props as { p: CollectionEntry<'posts'> };
+const d = p.data;
+const { Content } = await render(p);
+const authors = await people(d.authors, p.filePath ?? p.id);
+const path = `/posts/${p.id}/`;
+const jsonLd = [
+  {
+    '@type': 'BlogPosting', headline: d.title, description: d.summary, datePublished: isoDate(d.date), inLanguage: 'en',
+    url: new URL(path, Astro.site), image: new URL(d.cover ? d.cover.src : '/og.png', Astro.site),
+    author: authors.length ? authorsLd(authors) : publisher, publisher, keywords: d.tags,
+  },
+  breadcrumb(['Posts', '/posts/'], [d.title, path]),
+];
+---
+<Base title={d.title} description={d.summary} image={d.cover} imageAlt={d.coverAlt} published={d.date} jsonLd={jsonLd}>
+  <article class="wrap article">
+    <a class="back" href="/posts/">← Posts</a>
+    <div class="panel">
+      <header>
+        <div class="tags">{d.sample && <span class="tag sample">Sample</span>}{d.tags.map((t) => <span class="tag">{t}</span>)}</div>
+        <h1>{d.title}</h1>
+        <p class="muted"><time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>{authors.length > 0 && <>, <People list={authors} /></>}</p>
+      </header>
+      {d.cover && <Image class="cover" src={d.cover} alt={d.coverAlt ?? ''} width={1200} widths={[480, 800, 1200]} sizes="(max-width: 860px) 88vw, 716px" priority />}
+      <div class="prose"><Content /></div>
+      <p class="edit"><a href={editUrl(p.filePath)}>Edit this post on GitHub</a></p>
+    </div>
+  </article>
+</Base>
+<style>.cover { border-radius: 14px; border: var(--line); width: auto; height: auto; max-height: 640px; margin: 0 auto 28px; } .edit { margin-top: 36px; }</style>

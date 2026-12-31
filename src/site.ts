@@ -2,7 +2,7 @@
 export const site = {
   name: 'IsotopeLabs',
   description:
-    'IsotopeLabs là lab nghiên cứu trực thuộc Mikademy, nghiên cứu AI và đưa kết quả vào các ứng dụng thực tế.',
+    'IsotopeLabs is the research lab of Mikademy. We study AI and turn the results into real-world applications.',
   repo: 'https://github.com/akademy-dev/isotopelabs',
   branch: 'main',
   parent: { name: 'Mikademy', url: 'https://mikademy.vn' },
@@ -11,9 +11,9 @@ export const site = {
 };
 
 export const nav = [
-  { href: '/thanh-vien/', label: 'Thành viên' },
-  { href: '/nghien-cuu/', label: 'Nghiên cứu' },
-  { href: '/bai-viet/', label: 'Bài viết' },
-  { href: '/thong-bao/', label: 'Thông báo' },
-  { href: '/vinh-danh/', label: 'Vinh danh' },
+  { href: '/members/', label: 'Members' },
+  { href: '/research/', label: 'Research' },
+  { href: '/posts/', label: 'Posts' },
+  { href: '/announcements/', label: 'Announcements' },
+  { href: '/honors/', label: 'Honors' },
 ];

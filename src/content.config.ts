@@ -6,7 +6,7 @@ import { roles, publicationTypes, announcementKinds, honorKinds } from './lib/la
 const keys = <T extends Record<string, unknown>>(o: T) =>
   Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
 
-// File bắt đầu bằng "_" (ví dụ _mau.md) là file mẫu để sao chép, không được đưa lên website.
+// File bắt đầu bằng "_" (ví dụ _template.md) là file mẫu để sao chép, không được đưa lên website.
 const from = (dir: string) => glob({ base: `./content/${dir}`, pattern: '**/[^_]*.md' });
 
 /** `sample: true` = nội dung minh hoạ, chỉ hiện khi chạy dev hoặc `npm run build:demo`. */
@@ -17,10 +17,18 @@ const members = defineCollection({
   schema: ({ image }) =>
     z.object({
       name: z.string(),
+      /** Học hàm, học vị hiện trước tên, ví dụ "Dr." */
+      prefix: z.string().optional(),
       role: z.enum(keys(roles)),
       title: z.string().optional(),
       photo: image().optional(),
-      interests: z.array(z.string()).default([]),
+      email: z.email().optional(),
+      /** Chỉ ghi mã, ví dụ 0000-0002-1825-0097 */
+      orcid: z.string().regex(/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/, 'ORCID có dạng 0000-0000-0000-0000').optional(),
+      almaMater: z.array(z.string()).default([]),
+      degrees: z.array(z.string()).default([]),
+      expertise: z.array(z.string()).default([]),
+      skills: z.array(z.string()).default([]),
       order: z.number().default(100),
       links: z
         .object({
@@ -28,8 +36,6 @@ const members = defineCollection({
           github: z.url().optional(),
           scholar: z.url().optional(),
           linkedin: z.url().optional(),
-          orcid: z.url().optional(),
-          email: z.email().optional(),
         })
         .default({}),
       sample,
@@ -40,7 +46,7 @@ const publications = defineCollection({
   loader: from('publications'),
   schema: z.object({
     title: z.string(),
-    /** "@id-thanh-vien" để liên kết tới hồ sơ, hoặc tên đầy đủ với tác giả ngoài lab. */
+    /** "@member-id" để liên kết tới hồ sơ, hoặc tên đầy đủ với tác giả ngoài lab. */
     authors: z.array(z.string()).min(1),
     venue: z.string(),
     type: z.enum(keys(publicationTypes)),
@@ -58,6 +64,11 @@ const publications = defineCollection({
       })
       .default({}),
     bibtex: z.string().optional(),
+    /** Abstract nguyên văn. Có thì thay cho phần tóm tắt viết bên dưới. */
+    abstract: z.string().optional(),
+    references: z
+      .array(z.object({ text: z.string(), doi: z.string().optional(), url: z.url().optional() }))
+      .default([]),
     sample,
   }),
 });
@@ -72,6 +83,8 @@ const posts = defineCollection({
       authors: z.array(z.string()).default([]),
       tags: z.array(z.string()).default([]),
       cover: image().optional(),
+      /** Mô tả ảnh bìa, cho công cụ tìm kiếm và người dùng trình đọc màn hình. */
+      coverAlt: z.string().optional(),
       sample,
     }),
 });

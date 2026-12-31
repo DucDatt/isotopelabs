@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Isotope from '../components/Isotope.astro';
+---
+<Base title="You are offline" noindex>
+  <div class="wrap lost">
+    <Isotope seed="iso-e" neutrons={6} mood="sleepy" />
+    <h1>No connection right now</h1>
+    <p>This page has not been saved on your device. Pages you have already opened still work.</p>
+    <a class="btn" href="/">Back to home</a>
+  </div>
+</Base>
+<style>
+  .lost { display: grid; justify-items: center; text-align: center; gap: 18px; padding-block: 64px; }
+  .lost :global(.isotope) { width: 220px; }
+</style>

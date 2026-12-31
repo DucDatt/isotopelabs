@@ -7,6 +7,7 @@ import NoticeRow from '../components/NoticeRow.astro';
 import MemberTile from '../components/MemberTile.astro';
 import { render } from 'astro:content';
 import { site } from '../site';
+import { organization, website } from '../lib/seo';
 import { getAnnouncements, getAreas, getHonors, getMembers, getPosts, getPublications, people, formatDate } from '../lib/content';
 
 const [members, pubs, posts, notices, honors, areas] = await Promise.all([
@@ -18,16 +19,16 @@ const topHonors = await Promise.all(
   honors.slice(0, 3).map(async (h) => ({ h, who: await people(h.data.recipients, h.id) })),
 );
 ---
-<Base>
+<Base jsonLd={[organization, website]}>
   <section class="hero">
     <canvas data-dots data-base="#4a72e0" data-hot="#ffffff" data-size="1.9" data-electrons="3" data-electron-x="0.74" aria-hidden="true"></canvas>
     <div class="wrap hero-in">
       <div class="copy">
-        <h1>Nghiên cứu AI để dùng được ngoài đời</h1>
-        <p>IsotopeLabs là lab nghiên cứu của Mikademy. Chúng tôi nghiên cứu AI, công bố kết quả và đưa chúng vào các ứng dụng thực tế.</p>
+        <h1>AI research built for the real world</h1>
+        <p>IsotopeLabs is the research lab of Mikademy. We study AI, publish what we find and turn it into practical applications.</p>
         <div class="cta">
-          <a class="btn spark" href="/nghien-cuu/">Xem nghiên cứu</a>
-          <a class="btn light" href="/thanh-vien/">Gặp các thành viên</a>
+          <a class="btn spark" href="/research/">See our research</a>
+          <a class="btn light" href="/members/">Meet the team</a>
         </div>
       </div>
       <div class="crew" aria-hidden="true">
@@ -40,20 +41,20 @@ const topHonors = await Promise.all(
 
   {notices.length > 0 && (
     <section class="wrap section">
-      <div class="section-head"><h2>Thông báo mới</h2><a class="more" href="/thong-bao/">Tất cả thông báo</a></div>
+      <div class="section-head"><h2>Latest announcements</h2><a class="more" href="/announcements/">All announcements</a></div>
       <div class="panel rows">{notices.slice(0, 3).map((n) => <NoticeRow entry={n} />)}</div>
     </section>
   )}
 
   {areaCards.length > 0 && (
     <section class="wrap section">
-      <div class="section-head"><h2>Hướng nghiên cứu</h2></div>
+      <div class="section-head"><h2>Research areas</h2></div>
       <div class="areas">
         {areaCards.map(({ a, Content }) => (
           <div class="area">
             <h3>{a.data.title}</h3>
             <Content />
-            {a.data.sample && <span class="tag sample">Mẫu</span>}
+            {a.data.sample && <span class="tag sample">Sample</span>}
           </div>
         ))}
       </div>
@@ -62,34 +63,34 @@ const topHonors = await Promise.all(
 
   {topPubs.length > 0 && (
     <section class="wrap section">
-      <div class="section-head"><h2>Nghiên cứu nổi bật</h2><a class="more" href="/nghien-cuu/">Tất cả công bố</a></div>
+      <div class="section-head"><h2>Featured research</h2><a class="more" href="/research/">All publications</a></div>
       <div class="panel rows">{topPubs.map((p) => <PublicationItem entry={p} />)}</div>
     </section>
   )}
 
   {members.length > 0 && (
     <section class="wrap section">
-      <div class="section-head"><h2>Cùng một nguyên tố, nhiều đồng vị</h2><a class="more" href="/thanh-vien/">Tất cả thành viên</a></div>
+      <div class="section-head"><h2>One element, many isotopes</h2><a class="more" href="/members/">All members</a></div>
       <div class="grid four">{members.slice(0, 4).map((m) => <MemberTile entry={m} />)}</div>
     </section>
   )}
 
   {posts.length > 0 && (
     <section class="wrap section">
-      <div class="section-head"><h2>Bài viết</h2><a class="more" href="/bai-viet/">Tất cả bài viết</a></div>
+      <div class="section-head"><h2>Posts</h2><a class="more" href="/posts/">All posts</a></div>
       <div class="grid three">{posts.slice(0, 3).map((p) => <PostCard entry={p} />)}</div>
     </section>
   )}
 
   {topHonors.length > 0 && (
     <section class="wrap section">
-      <div class="section-head"><h2>Vinh danh</h2><a class="more" href="/vinh-danh/">Bảng vinh danh</a></div>
+      <div class="section-head"><h2>Honors</h2><a class="more" href="/honors/">All honors</a></div>
       <ul class="grid three honors">
         {topHonors.map(({ h, who }) => (
           <li>
             <h3>{h.data.title}</h3>
             <p>{who.map((w) => w.name).join(', ')}</p>
-            <p class="when">{formatDate(h.data.date)} {h.data.sample && <span class="tag sample">Mẫu</span>}</p>
+            <p class="when">{formatDate(h.data.date)} {h.data.sample && <span class="tag sample">Sample</span>}</p>
           </li>
         ))}
       </ul>
@@ -99,9 +100,9 @@ const topHonors = await Promise.all(
   <section class="wrap section">
     <div class="open">
       <div>
-        <h2>Website này mở mã nguồn</h2>
-        <p>Mọi nội dung là file Markdown trên GitHub. Thay đổi được gộp vào nhánh <code>{site.branch}</code> sẽ tự lên website sau vài phút.</p>
-        <a class="btn light" href={site.repo}>Mở repo trên GitHub</a>
+        <h2>This website is open source</h2>
+        <p>Everything here is a Markdown file on GitHub. Changes merged into <code>{site.branch}</code> go live within minutes.</p>
+        <a class="btn light" href={site.repo}>Open the repo on GitHub</a>
       </div>
       <Isotope seed="iso-c" neutrons={5} mood="wow" />
     </div>
@@ -135,7 +136,7 @@ const topHonors = await Promise.all(
   .section + .section { padding-top: 0; }
   .rows > :global(* + *) { border-top: 2px solid var(--mist); }
   .rows { overflow: hidden; }
-  .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 40px; }
+  .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px 40px; }
   .area { border-top: 6px solid var(--blue); padding-block: 18px 24px; background: var(--paper); }
   .area:nth-child(3n + 2) { border-color: var(--spark); }
   .area:nth-child(3n) { border-color: var(--coral); }

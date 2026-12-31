@@ -10,12 +10,12 @@ let hash = 0;
 for (const c of entry.id) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
 const bg = ['#0e43ca', '#6c86e2', '#ffc93c', '#dce4fb'][hash % 4];
 ---
-<a class="card panel" href={`/bai-viet/${entry.id}/`}>
+<a class="card panel" href={`/posts/${entry.id}/`}>
   <div class="cover hop" style={`background-color:${bg}`}>
     {d.cover ? <Image src={d.cover} alt="" width={640} height={360} /> : <Isotope seed={entry.id} neutrons={4} orbit={false} />}
   </div>
   <div class="body">
-    <p class="meta"><time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>{d.sample && <span class="tag sample">Mẫu</span>}</p>
+    <p class="meta"><time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>{d.sample && <span class="tag sample">Sample</span>}</p>
     <H>{d.title}</H>
     <p class="muted">{d.summary}</p>
   </div>

@@ -6,3 +6,5 @@ dist/
 *.log
 .claude/
 dist-demo/
+kubeconfig*
+*.kubeconfig

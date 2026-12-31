@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
-import Isotope from './Isotope.astro';
+import Flip from './Flip.astro';
 import { workOf } from '../lib/content';
 import { roles } from '../lib/labels';
 interface Props { entry: CollectionEntry<'members'> }
@@ -11,14 +10,14 @@ const work = await workOf(entry.id);
 const count = work.pubs.length + work.posts.length;
 const symbol = d.name.trim().split(/\s+/).at(-1)!.slice(0, 2);
 ---
-<a class="tile panel" href={`/thanh-vien/${entry.id}/`}>
+<a class="tile panel" href={`/members/${entry.id}/`}>
   <span class="symbol" aria-hidden="true"><sup>{count}</sup>{symbol}</span>
-  <div class="face hop">
-    {d.photo ? <Image src={d.photo} alt="" width={300} height={300} /> : <Isotope seed={entry.id} neutrons={2 + count} role={d.role} />}
+  <div class:list={['face', { hop: !d.photo }]}>
+    <Flip entry={entry} neutrons={2 + count} size={300} />
   </div>
-  <h3>{d.name}</h3>
+  <h3>{d.prefix && `${d.prefix} `}{d.name}</h3>
   <p>{d.title ?? roles[d.role].one}</p>
-  {d.sample && <span class="tag sample">Mẫu</span>}
+  {d.sample && <span class="tag sample">Sample</span>}
 </a>
 <style>
   .tile { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 18px 22px; color: inherit; text-decoration: none; transition: background .2s, transform .2s cubic-bezier(.3, 1.6, .5, 1); }
@@ -26,7 +25,6 @@ const symbol = d.name.trim().split(/\s+/).at(-1)!.slice(0, 2);
   .symbol { position: absolute; top: 12px; left: 16px; font-size: 1.3rem; font-weight: 700; color: var(--blue); line-height: 1.3; }
   .symbol sup { font-size: .62em; margin-right: 1px; vertical-align: super; line-height: 0; }
   .face { width: 150px; height: 150px; margin-bottom: 14px; }
-  .face img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: var(--line); }
   p { color: var(--soft); font-size: .96rem; }
   .tag { margin-top: 8px; }
 </style>

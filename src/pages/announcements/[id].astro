@@ -1,0 +1,36 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { breadcrumb, excerpt, publisher } from '../../lib/seo';
+import Base from '../../layouts/Base.astro';
+import { getAnnouncements, formatDate, isoDate, editUrl } from '../../lib/content';
+import { announcementKinds } from '../../lib/labels';
+export async function getStaticPaths() {
+  return (await getAnnouncements()).map((n) => ({ params: { id: n.id }, props: { n } }));
+}
+const { n } = Astro.props as { n: CollectionEntry<'announcements'> };
+const { Content } = await render(n);
+const description = excerpt(n.body);
+const path = `/announcements/${n.id}/`;
+const jsonLd = [
+  {
+    '@type': 'NewsArticle', headline: n.data.title, description, datePublished: isoDate(n.data.date),
+    url: new URL(path, Astro.site), image: new URL('/og.png', Astro.site), author: publisher, publisher,
+  },
+  breadcrumb(['Announcements', '/announcements/'], [n.data.title, path]),
+];
+---
+<Base title={n.data.title} description={description} published={n.data.date} jsonLd={jsonLd}>
+  <article class="wrap article">
+    <a class="back" href="/announcements/">← Announcements</a>
+    <div class="panel">
+      <header>
+        <div class="tags"><span class="tag solid">{announcementKinds[n.data.kind]}</span>{n.data.sample && <span class="tag sample">Sample</span>}</div>
+        <h1>{n.data.title}</h1>
+        <p class="muted"><time datetime={isoDate(n.data.date)}>{formatDate(n.data.date)}</time></p>
+      </header>
+      <div class="prose"><Content /></div>
+      <p class="edit"><a href={editUrl(n.filePath)}>Edit this announcement on GitHub</a></p>
+    </div>
+  </article>
+</Base>
+<style>.edit { margin-top: 36px; }</style>

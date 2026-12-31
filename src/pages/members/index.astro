@@ -1,0 +1,37 @@
+---
+import { breadcrumb } from '../../lib/seo';
+import Base from '../../layouts/Base.astro';
+import Isotope from '../../components/Isotope.astro';
+import MemberTile from '../../components/MemberTile.astro';
+import Empty from '../../components/Empty.astro';
+import { getMembers } from '../../lib/content';
+import { roles, type Role } from '../../lib/labels';
+const members = await getMembers();
+const groups = (Object.keys(roles) as Role[])
+  .map((r) => ({ r, list: members.filter((m) => m.data.role === r) }))
+  .filter((g) => g.list.length);
+---
+<Base title="Members" description="Meet the researchers, students, advisors and collaborators of IsotopeLabs, the AI research lab of Mikademy." jsonLd={[breadcrumb(['Members', '/members/'])]}>
+  <div class="wrap">
+    <header class="page-head">
+      <div>
+        <h1>Members</h1>
+        <p>Isotopes are atoms of the same element with different numbers of neutrons. Our lab works the same way: one shared goal, many different roles. The small number next to each symbol counts that person's publications and posts on this site, and the extra neutrons they carry.</p>
+      </div>
+      <Isotope seed="iso-f" neutrons={8} />
+    </header>
+    {groups.length === 0 && <Empty text="No member profiles yet" dir="members" />}
+    <div class="groups">{groups.map((g) => (
+      <section>
+        <h2>{roles[g.r].many}</h2>
+        <div class="grid" style={`--n:${Math.min(4, g.list.length)}`}>{g.list.map((m) => <MemberTile entry={m} />)}</div>
+      </section>
+    ))}</div>
+  </div>
+</Base>
+<style>
+  .groups { display: flex; flex-wrap: wrap; gap: 44px 22px; }
+  h2 { font-size: 1.5rem; margin-bottom: 18px; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(var(--n), 273px); }
+  @media (max-width: 1200px) { .groups { display: block; } section { margin-bottom: 40px; } .grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } }
+</style>

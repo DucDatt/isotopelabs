@@ -6,13 +6,13 @@ interface Props { entry: CollectionEntry<'announcements'>; heading?: 'h2' | 'h3'
 const { entry, heading: H = 'h3' } = Astro.props;
 const d = entry.data;
 ---
-<a class="row" href={`/thong-bao/${entry.id}/`}>
+<a class="row" href={`/announcements/${entry.id}/`}>
   <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
   <H>{d.title}</H>
   <span class="tags">
-    {d.pinned && <span class="tag solid">Ghim</span>}
+    {d.pinned && <span class="tag solid">Pinned</span>}
     <span class="tag">{announcementKinds[d.kind]}</span>
-    {d.sample && <span class="tag sample">Mẫu</span>}
+    {d.sample && <span class="tag sample">Sample</span>}
   </span>
 </a>
 <style>

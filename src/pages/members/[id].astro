@@ -1,0 +1,115 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { breadcrumb, excerpt, publisher } from '../../lib/seo';
+import Base from '../../layouts/Base.astro';
+import Flip from '../../components/Flip.astro';
+import PublicationItem from '../../components/PublicationItem.astro';
+import { getMembers, workOf, editUrl, formatDate } from '../../lib/content';
+import { roles } from '../../lib/labels';
+
+export async function getStaticPaths() {
+  return (await getMembers()).map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: CollectionEntry<'members'> };
+const d = m.data;
+const { Content } = await render(m);
+const { pubs, posts, honors } = await workOf(m.id);
+const fullName = d.prefix ? `${d.prefix} ${d.name}` : d.name;
+const neutrons = 2 + pubs.length + posts.length;
+const linkNames = { website: 'Website', github: 'GitHub', scholar: 'Google Scholar', linkedin: 'LinkedIn' } as const;
+const links = (Object.keys(linkNames) as (keyof typeof linkNames)[])
+  .filter((k) => d.links[k])
+  .map((k) => ({ label: linkNames[k], href: d.links[k]! }));
+const path = `/members/${m.id}/`;
+const topics = d.expertise.length ? d.expertise : [...new Set(pubs.flatMap((p) => p.data.topics))];
+const description = excerpt(
+  `${fullName}, ${d.title ?? roles[d.role].one} at IsotopeLabs, the AI research lab of Mikademy.` +
+  (topics.length ? ` Research on ${topics.slice(0, 3).join(', ')}.` : ''),
+);
+const jsonLd = [
+  {
+    '@type': 'ProfilePage', url: new URL(path, Astro.site),
+    mainEntity: {
+      '@type': 'Person', '@id': new URL(`${path}#person`, Astro.site), name: d.name, honorificPrefix: d.prefix, url: new URL(path, Astro.site),
+      ...(d.role !== 'alumni' && { jobTitle: d.title ?? roles[d.role].one, affiliation: publisher }),
+      ...(d.almaMater.length > 0 && { alumniOf: d.almaMater.map((name) => ({ '@type': 'CollegeOrUniversity', name })) }),
+      ...(topics.length > 0 && { knowsAbout: topics }),
+      sameAs: [...links.map((l) => l.href), ...(d.orcid ? [`https://orcid.org/${d.orcid}`] : [])],
+    },
+  },
+  breadcrumb(['Members', '/members/'], [d.name, path]),
+];
+const hasFacts = Boolean(d.email || d.orcid || d.almaMater.length || d.degrees.length || d.expertise.length || d.skills.length);
+---
+<Base title={fullName} description={description} jsonLd={jsonLd}>
+  <div class="wrap page">
+    <a class="back" href="/members/">← Members</a>
+    <div class="panel profile">
+      <div class="face">
+        {d.photo ? (
+          <button type="button" class="turn" data-turn aria-pressed="false" aria-label={`Show photo of ${d.name}`}>
+            <Flip entry={m} neutrons={neutrons} size={520} alt={`Photo of ${d.name}`} />
+          </button>
+        ) : <Flip entry={m} neutrons={neutrons} size={520} />}
+      </div>
+      <div>
+        <div class="tags"><span class="tag solid">{roles[d.role].one}</span>{d.sample && <span class="tag sample">Sample</span>}</div>
+        <h1>{fullName}</h1>
+        {d.title && <p class="muted">{d.title}</p>}
+        <div class="prose"><Content /></div>
+        {hasFacts && (
+          <dl class="facts">
+            {d.email && <div><dt>Email</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></div>}
+            {d.orcid && <div><dt>ORCID</dt><dd><a href={`https://orcid.org/${d.orcid}`}>{d.orcid}</a></dd></div>}
+            {d.degrees.length > 0 && <div><dt>Degrees</dt><dd>{d.degrees.map((x) => <span class="line">{x}</span>)}</dd></div>}
+            {d.almaMater.length > 0 && <div><dt>Alma mater</dt><dd>{d.almaMater.map((x) => <span class="line">{x}</span>)}</dd></div>}
+            {d.expertise.length > 0 && <div><dt>Expertise</dt><dd class="tags">{d.expertise.map((x) => <span class="tag">{x}</span>)}</dd></div>}
+            {d.skills.length > 0 && <div><dt>Skills</dt><dd class="tags">{d.skills.map((x) => <span class="tag">{x}</span>)}</dd></div>}
+          </dl>
+        )}
+        {links.length > 0 && <p class="links">{links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+      </div>
+    </div>
+
+    {pubs.length > 0 && <section><h2>Publications</h2><div class="panel rows">{pubs.map((p) => <PublicationItem entry={p} />)}</div></section>}
+    {posts.length > 0 && (
+      <section><h2>Posts</h2><ul class="panel list">{posts.map((p) => <li><a href={`/posts/${p.id}/`}>{p.data.title}</a> <span class="muted">{formatDate(p.data.date)}</span></li>)}</ul></section>
+    )}
+    {honors.length > 0 && (
+      <section><h2>Honors</h2><ul class="panel list">{honors.map((h) => <li><a href={`/honors/#${h.id}`}>{h.data.title}</a> <span class="muted">{formatDate(h.data.date)}</span></li>)}</ul></section>
+    )}
+    <p class="edit"><a href={editUrl(m.filePath)}>Edit this profile on GitHub</a></p>
+  </div>
+</Base>
+<style>
+  .page { padding-block: clamp(28px, 4vw, 48px); }
+  .profile { display: grid; grid-template-columns: 260px 1fr; gap: 24px 48px; padding: clamp(24px, 4vw, 48px); align-items: center; }
+  .face { width: min(260px, 100%); margin-inline: auto; }
+  .turn { display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+  .facts { display: grid; gap: 12px; margin-top: 20px; }
+  .facts > div { display: grid; grid-template-columns: 170px 1fr; gap: 4px 16px; }
+  .facts dt { color: var(--soft); }
+  .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .line { display: block; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.9rem); margin-top: 10px; }
+  .prose { margin-block: 16px; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 16px; font-weight: 600; }
+  section { margin-top: 44px; }
+  h2 { font-size: 1.5rem; margin-bottom: 16px; }
+  .rows > :global(* + *) { border-top: 2px solid var(--mist); }
+  .list { padding: 14px 26px; }
+  .list li { padding-block: 10px; }
+  .list a { font-weight: 600; margin-right: 8px; }
+  .edit { margin-top: 32px; }
+  @media (max-width: 760px) { .profile { grid-template-columns: 1fr; } .face { width: 190px; } }
+  @media (max-width: 560px) { .facts > div { grid-template-columns: 1fr; } }
+</style>
+<script>
+  // Chuột: rê vào là lật (CSS). Cảm ứng và bàn phím: bấm để lật; màn hình cảm ứng tự lật một lần cho dễ thấy.
+  const turn = document.querySelector<HTMLButtonElement>('[data-turn]');
+  if (turn) {
+    const set = (on: boolean) => turn.setAttribute('aria-pressed', String(on));
+    turn.addEventListener('click', () => set(turn.getAttribute('aria-pressed') !== 'true'));
+    if (matchMedia('(hover: none)').matches) setTimeout(() => set(true), 900);
+  }
+</script>

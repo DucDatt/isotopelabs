@@ -7,16 +7,16 @@ interface Props { entry: CollectionEntry<'publications'>; heading?: 'h2' | 'h3' 
 const { entry, heading: H = 'h3' } = Astro.props;
 const d = entry.data;
 const authors = await people(d.authors, entry.filePath ?? entry.id);
-const links = { paper: 'Trang bài báo', pdf: 'PDF', code: 'Mã nguồn', data: 'Dữ liệu', demo: 'Demo' } as const;
+const links = { paper: 'Paper', pdf: 'PDF', code: 'Code', data: 'Data', demo: 'Demo' } as const;
 ---
 <article class="pub">
   <span class="year">{d.date.getUTCFullYear()}</span>
   <div>
-    <H><a href={`/nghien-cuu/${entry.id}/`}>{d.title}</a></H>
+    <H><a href={`/research/${entry.id}/`}>{d.title}</a></H>
     <p class="authors"><People list={authors} /></p>
     <p class="venue">{publicationTypes[d.type]}: <i>{d.venue}</i></p>
     <div class="tags">
-      {d.sample && <span class="tag sample">Mẫu</span>}
+      {d.sample && <span class="tag sample">Sample</span>}
       {d.topics.map((t) => <span class="tag">{t}</span>)}
       {Object.entries(links).map(([k, label]) => d.links[k as keyof typeof links] && <a class="link" href={d.links[k as keyof typeof links]}>{label}</a>)}
     </div>

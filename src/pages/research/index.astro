@@ -1,0 +1,75 @@
+---
+import { breadcrumb } from '../../lib/seo';
+import Base from '../../layouts/Base.astro';
+import Isotope from '../../components/Isotope.astro';
+import PublicationItem from '../../components/PublicationItem.astro';
+import Empty from '../../components/Empty.astro';
+import { getPublications, people } from '../../lib/content';
+import { publicationTypes } from '../../lib/labels';
+const pubs = await getPublications();
+const items = await Promise.all(pubs.map(async (p) => {
+  const who = await people(p.data.authors, p.filePath ?? p.id);
+  return { p, text: [p.data.title, p.data.venue, ...p.data.topics, ...who.map((w) => w.name)].join(' ').toLowerCase() };
+}));
+const years = [...new Set(pubs.map((p) => p.data.date.getUTCFullYear()))];
+const types = (Object.keys(publicationTypes) as (keyof typeof publicationTypes)[]).filter((t) => pubs.some((p) => p.data.type === t));
+---
+<Base title="Research" description="Publications from IsotopeLabs on intrusion, malware and phishing detection, privacy-preserving machine learning and financial forecasting." jsonLd={[breadcrumb(['Research', '/research/'])]}>
+  <div class="wrap">
+    <header class="page-head">
+      <div><h1>Published research</h1><p>Papers, preprints and theses by lab members, with code and data where available.</p></div>
+      <Isotope seed="iso-a" neutrons={6} role="researcher" />
+    </header>
+    {pubs.length === 0 ? <Empty text="No publications yet" dir="publications" /> : (
+      <>
+        <form class="filters" role="search">
+          <label class="q">Search<input type="search" name="q" placeholder="Title, author or topic" autocomplete="off" /></label>
+          <label>Year<select name="year"><option value="">All</option>{years.map((y) => <option>{y}</option>)}</select></label>
+          <label>Type<select name="type"><option value="">All</option>{types.map((t) => <option value={t}>{publicationTypes[t]}</option>)}</select></label>
+        </form>
+        <p class="count" aria-live="polite">{pubs.length} {pubs.length === 1 ? 'publication' : 'publications'}</p>
+        <ul class="panel rows">
+          {items.map(({ p, text }) => (
+            <li data-text={text} data-year={p.data.date.getUTCFullYear()} data-type={p.data.type}><PublicationItem entry={p} heading="h2" /></li>
+          ))}
+        </ul>
+      </>
+    )}
+  </div>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('.filters');
+  if (form) {
+    const rows = [...document.querySelectorAll<HTMLLIElement>('.rows > li')];
+    const list = document.querySelector<HTMLElement>('.rows')!;
+    const count = document.querySelector('.count')!;
+    // Bỏ dấu để gõ "tieng viet" vẫn tìm được "tiếng Việt".
+    const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const texts = rows.map((r) => plain(r.dataset.text!));
+    const apply = () => {
+      const f = new FormData(form);
+      const words = plain(String(f.get('q'))).split(/\s+/).filter(Boolean);
+      let n = 0;
+      rows.forEach((r, i) => {
+        const ok = words.every((w) => texts[i].includes(w)) &&
+          (!f.get('year') || r.dataset.year === f.get('year')) && (!f.get('type') || r.dataset.type === f.get('type'));
+        r.hidden = !ok;
+        if (ok) n++;
+      });
+      list.hidden = n === 0;
+      count.textContent = n ? `${n} ${n === 1 ? 'publication' : 'publications'}` : 'No matching publications. Try another keyword or clear a filter.';
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    apply();
+  }
+</script>
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 16px; }
+  label { display: grid; gap: 5px; font-weight: 550; font-size: .95rem; }
+  .q { flex: 1 1 260px; }
+  input, select { background: #fff; border: var(--line); border-radius: 14px; min-height: 48px; padding: 8px 14px; font-size: 1rem; width: 100%; min-width: 130px; }
+  input::placeholder { color: #5c6a9c; }
+  .count { margin-block: 18px 12px; color: var(--soft); }
+  .rows > li:not([hidden]) ~ li:not([hidden]) { border-top: 2px solid var(--mist); }
+</style>

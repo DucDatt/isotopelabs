@@ -10,9 +10,9 @@ export async function GET(context: APIContext) {
     description: site.description,
     site: context.site!,
     items: [
-      ...posts.map((p) => ({ title: p.data.title, description: p.data.summary, pubDate: p.data.date, link: `/bai-viet/${p.id}/` })),
-      ...notices.map((n) => ({ title: n.data.title, pubDate: n.data.date, link: `/thong-bao/${n.id}/` })),
+      ...posts.map((p) => ({ title: p.data.title, description: p.data.summary, pubDate: p.data.date, link: `/posts/${p.id}/` })),
+      ...notices.map((n) => ({ title: n.data.title, pubDate: n.data.date, link: `/announcements/${n.id}/` })),
     ].sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime()),
-    customData: '<language>vi</language>',
+    customData: '<language>en</language>',
   });
 }

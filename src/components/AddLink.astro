@@ -1,0 +1,12 @@
+---
+/** Mở trang tạo file mới trên GitHub, điền sẵn nội dung của content/<dir>/_template.md. */
+import { site } from '../site';
+interface Props { dir: 'posts' | 'announcements'; text: string }
+const { dir, text } = Astro.props;
+const templates = import.meta.glob<string>('/content/*/_template.md', { query: '?raw', import: 'default', eager: true });
+// Bỏ dòng hướng dẫn "sao chép file này", vì GitHub đã mở đúng thư mục.
+const value = templates[`/content/${dir}/_template.md`].replace(/^# Copy this file.*\n/m, '');
+const href = `${site.repo}/new/${site.branch}/content/${dir}?value=${encodeURIComponent(value)}`;
+---
+<p class="add"><a href={href}>{text}</a></p>
+<style>.add { margin-top: 12px; font-weight: 600; }</style>

@@ -8,8 +8,8 @@ const { text, dir } = Astro.props;
   <Isotope seed="nghi-ngoi" mood="sleepy" neutrons={4} />
   <div>
     <h2>{text}</h2>
-    <p>Thêm một file Markdown vào thư mục <code>content/{dir}</code> trên GitHub, nội dung sẽ tự hiện ở đây.</p>
-    <a class="btn" href={`${site.repo}/tree/${site.branch}/content/${dir}`}>Mở thư mục trên GitHub</a>
+    <p>Add a Markdown file to <code>content/{dir}</code> on GitHub and it will show up here.</p>
+    <a class="btn" href={`${site.repo}/tree/${site.branch}/content/${dir}`}>Open the folder on GitHub</a>
   </div>
 </div>
 <style>

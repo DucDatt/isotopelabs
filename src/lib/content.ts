@@ -13,7 +13,7 @@ const newest = (a: { data: { date: Date } }, b: { data: { date: Date } }) =>
 
 export const getMembers = async () =>
   (await visible('members')).sort(
-    (a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'vi'),
+    (a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'en'),
   );
 export const getPublications = async () => (await visible('publications')).sort(newest);
 export const getPosts = async () => (await visible('posts')).sort(newest);
@@ -38,7 +38,7 @@ export async function people(refs: string[], where: string): Promise<Person[]> {
     const m = all.find((x) => x.id === ref.slice(1));
     if (!m) throw new Error(`${where}: không có thành viên "${ref}" trong content/members/`);
     const shown = showSamples || !m.data.sample;
-    return { name: m.data.name, href: shown ? `/thanh-vien/${m.id}/` : undefined };
+    return { name: m.data.name, href: shown ? `/members/${m.id}/` : undefined };
   });
 }
 
@@ -53,9 +53,9 @@ export async function workOf(id: string) {
   };
 }
 
-const dateFormat = new Intl.DateTimeFormat('vi-VN', {
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
-  month: '2-digit',
+  month: 'short',
   year: 'numeric',
   timeZone: 'UTC',
 });

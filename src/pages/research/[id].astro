@@ -1,0 +1,99 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { authorsLd, bibField, breadcrumb, excerpt, publisher } from '../../lib/seo';
+import Base from '../../layouts/Base.astro';
+import People from '../../components/People.astro';
+import { getPublications, people, bibtexOf, formatDate, isoDate, editUrl } from '../../lib/content';
+import { publicationTypes } from '../../lib/labels';
+export async function getStaticPaths() {
+  return (await getPublications()).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props as { p: CollectionEntry<'publications'> };
+const d = p.data;
+const { Content } = await render(p);
+const authors = await people(d.authors, p.filePath ?? p.id);
+const bib = bibtexOf(p, authors);
+const description = excerpt(d.abstract ?? p.body);
+const path = `/research/${p.id}/`;
+const jsonLd = [
+  {
+    '@type': d.type === 'thesis' ? 'Thesis' : 'ScholarlyArticle', headline: d.title, name: d.title, abstract: d.abstract?.trim(), description,
+    datePublished: isoDate(d.date), author: authorsLd(authors), keywords: d.topics, inLanguage: 'en',
+    url: new URL(path, Astro.site), isPartOf: { '@type': 'PublicationVolume', name: d.venue }, sourceOrganization: publisher,
+    ...(d.doi && { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: d.doi }, sameAs: `https://doi.org/${d.doi}` }),
+  },
+  breadcrumb(['Research', '/research/'], [d.title, path]),
+];
+// Thẻ citation_* để Google Scholar đọc được. Tên tác giả lấy từ BibTeX cho khớp với bản đã xuất bản.
+const pages = bibField(bib, 'pages')?.split(/-+/) ?? [];
+const citation: [string, string | undefined][] = [
+  ['citation_title', d.title],
+  ...(bibField(bib, 'author')?.split(' and ') ?? authors.map((a) => a.name)).map((a): [string, string] => ['citation_author', a]),
+  ['citation_publication_date', isoDate(d.date).replaceAll('-', '/')],
+  [{ journal: 'citation_journal_title', thesis: 'citation_dissertation_institution', preprint: 'citation_technical_report_institution', conference: 'citation_conference_title', workshop: 'citation_conference_title' }[d.type], d.venue],
+  ['citation_publisher', bibField(bib, 'publisher')],
+  ['citation_firstpage', pages[0]],
+  ['citation_lastpage', pages[1]],
+  ['citation_doi', d.doi],
+  ['citation_pdf_url', d.links.pdf],
+  ['citation_abstract_html_url', new URL(path, Astro.site).href],
+  ['citation_language', 'en'],
+];
+const names = { paper: 'Read the paper', pdf: 'PDF', code: 'Code', data: 'Data', demo: 'Demo' } as const;
+const links = (Object.keys(names) as (keyof typeof names)[]).filter((k) => d.links[k]);
+---
+<Base title={d.title} description={description} jsonLd={jsonLd}>
+  <Fragment slot="head">{citation.filter(([, v]) => v).map(([name, content]) => <meta name={name} content={content} />)}</Fragment>
+  <article class="wrap article">
+    <a class="back" href="/research/">← Research</a>
+    <div class="panel">
+      <header>
+        <div class="tags"><span class="tag solid">{publicationTypes[d.type]}</span>{d.sample && <span class="tag sample">Sample</span>}{d.topics.map((t) => <span class="tag">{t}</span>)}</div>
+        <h1>{d.title}</h1>
+        <p><People list={authors} /></p>
+        <p class="muted"><i>{d.venue}</i>, {formatDate(d.date)}</p>
+        {d.doi && <p>DOI: <a href={`https://doi.org/${d.doi}`}>{d.doi}</a></p>}
+      </header>
+      {links.length > 0 && <p class="actions">{links.map((k, i) => <a class:list={['btn', i > 0 && 'light']} href={d.links[k]}>{names[k]}</a>)}</p>}
+      <h2>{d.abstract ? 'Abstract' : 'Summary'}</h2>
+      <div class="prose">{d.abstract ? d.abstract.trim().split(/\n\s*\n/).map((x) => <p>{x}</p>) : <Content />}</div>
+      <div class="bib-head"><h2>Citation</h2><button class="btn light" type="button" data-copy>Copy BibTeX</button></div>
+      <pre tabindex="0">{bib}</pre>
+      {d.references.length > 0 && (
+        <section class="refs">
+          <h2>References</h2>
+          <ol>
+            {d.references.map((r) => (
+              <li>{r.text}{r.doi ? <> <a href={`https://doi.org/${r.doi}`}>doi:{r.doi}</a></> : r.url && <> <a href={r.url}>{r.url.replace(/^https?:\/\//, '')}</a></>}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <p><a href={editUrl(p.filePath)}>Edit this page on GitHub</a></p>
+    </div>
+  </article>
+</Base>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+  b.addEventListener('click', async () => {
+    const pre = document.querySelector('.article pre')!;
+    try {
+      await navigator.clipboard.writeText(pre.textContent!);
+      b.textContent = 'Copied';
+    } catch {
+      getSelection()!.selectAllChildren(pre);
+      b.textContent = 'Selected, press Ctrl/⌘ C';
+    }
+    setTimeout(() => (b.textContent = 'Copy BibTeX'), 2500);
+  });
+</script>
+<style>
+  .refs { margin-block: 36px 28px; }
+  .refs ol { list-style: decimal; padding-left: 2.2em; display: grid; gap: 10px; }
+  .refs li { padding-left: 4px; overflow-wrap: anywhere; }
+  .refs li::marker { color: var(--soft); font-variant-numeric: tabular-nums; }
+  h2 { font-size: 1.4rem; margin-bottom: 10px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 34px; }
+  .bib-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 36px; }
+  pre { background: var(--paper); border: 2px solid var(--mist); border-radius: 14px; padding: 16px 18px; overflow-x: auto; font-size: .9rem; margin-block: 16px 28px; }
+</style>
