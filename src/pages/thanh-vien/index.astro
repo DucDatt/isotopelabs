@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Isotope from '../../components/Isotope.astro';
+import MemberTile from '../../components/MemberTile.astro';
+import Empty from '../../components/Empty.astro';
+import { getMembers } from '../../lib/content';
+import { roles, type Role } from '../../lib/labels';
+const members = await getMembers();
+const groups = (Object.keys(roles) as Role[])
+  .map((r) => ({ r, list: members.filter((m) => m.data.role === r) }))
+  .filter((g) => g.list.length);
+---
+<Base title="Thành viên" description="Những người làm nghiên cứu tại IsotopeLabs, ở nhiều vai trò khác nhau.">
+  <div class="wrap">
+    <header class="page-head">
+      <div>
+        <h1>Thành viên</h1>
+        <p>Đồng vị là các nguyên tử cùng nguyên tố nhưng khác số neutron. Lab cũng vậy: chung một mục tiêu, mỗi người một vai trò. Số nhỏ cạnh ký hiệu là số công bố và bài viết của người đó trên website, và cũng là số neutron họ có thêm.</p>
+      </div>
+      <Isotope seed="iso-f" neutrons={8} />
+    </header>
+    {groups.length === 0 && <Empty text="Chưa có hồ sơ thành viên" dir="members" />}
+    <div class="groups">{groups.map((g) => (
+      <section>
+        <h2>{roles[g.r].many}</h2>
+        <div class="grid" style={`--n:${Math.min(4, g.list.length)}`}>{g.list.map((m) => <MemberTile entry={m} />)}</div>
+      </section>
+    ))}</div>
+  </div>
+</Base>
+<style>
+  .groups { display: flex; flex-wrap: wrap; gap: 44px 22px; }
+  h2 { font-size: 1.5rem; margin-bottom: 18px; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(var(--n), 273px); }
+  @media (max-width: 1200px) { .groups { display: block; } section { margin-bottom: 40px; } .grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } }
+</style>

@@ -1,0 +1,147 @@
+---
+/**
+ * Nhân vật "đồng vị" của lab, vẽ từ `seed` nên mỗi người luôn có đúng một hình.
+ * Số neutron thò ra sau lưng tăng theo số công bố và bài viết.
+ */
+import type { Role } from '../lib/labels';
+
+interface Props {
+  seed: string;
+  neutrons?: number;
+  role?: Role;
+  mood?: 'happy' | 'sleepy' | 'wow';
+  orbit?: boolean;
+  label?: string;
+  class?: string;
+}
+const { seed, neutrons = 3, role, mood, orbit = true, label, class: cls } = Astro.props;
+
+let h = 2166136261;
+for (const c of seed) h = Math.imul(h ^ c.codePointAt(0)!, 16777619);
+const pick = (n: number, salt: number) => {
+  let x = Math.imul(h ^ (salt * 0x9e3779b9), 0x85ebca6b);
+  x ^= x >>> 13;
+  return (Math.imul(x, 0xc2b2ae35) >>> 8) % n;
+};
+
+const skins = [
+  { body: '#0E43CA', shade: '#0A34A0', line: '#fff' },
+  { body: '#6C86E2', shade: '#4F6BD0', line: '#0A1E5C' },
+  { body: '#FFC93C', shade: '#F0AE12', line: '#0A1E5C' },
+  { body: '#FFFFFF', shade: '#DCE4FB', line: '#0A1E5C' },
+  { body: '#FF8A75', shade: '#F06B54', line: '#0A1E5C' },
+];
+const skin = skins[pick(skins.length, 1)];
+const nucleons = Math.min(9, Math.max(1, neutrons));
+const start = pick(360, 2);
+const around = Array.from({ length: nucleons }, (_, i) => {
+  const a = ((start + (i * 360) / nucleons) * Math.PI) / 180;
+  const r = 44 + pick(8, 10 + i);
+  return { x: 100 + Math.cos(a) * r, y: 100 + Math.sin(a) * r, r: 17 + pick(5, 30 + i) };
+});
+const other = skin.body === '#6C86E2' ? '#DCE4FB' : '#6C86E2';
+const tilt = -28 + pick(56, 3);
+const speed = 5 + pick(4, 4);
+const mouths = [
+  'M88 117q12 13 24 0',
+  'M86 115h28q-2 17-14 17t-14-17z',
+  'M90 119q10 7 20-2',
+  'M91 116q4.5 7 9 0q4.5 7 9 0',
+];
+const mouth = mood === 'wow' ? 'M100 113a7 8 0 1 0 .1 0z' : mood === 'sleepy' ? 'M93 119h14' : mouths[pick(mouths.length, 5)];
+const filled = mouth.endsWith('z');
+const uid = `i${(h >>> 0).toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+const track = 'M8 100a92 31 0 1 0 184 0a92 31 0 1 0 -184 0';
+const ink = '#0A1E5C';
+---
+
+<svg
+  data-isotope
+  viewBox="0 0 200 200"
+  class:list={['isotope', cls]}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  {orbit && (
+    <defs>
+      <clipPath id={`${uid}b`}><rect x="-10" y="40" width="220" height="60" /></clipPath>
+      <clipPath id={`${uid}f`}><rect x="-10" y="100" width="220" height="60" /></clipPath>
+    </defs>
+    <g transform={`rotate(${tilt} 100 100)`} clip-path={`url(#${uid}b)`}>
+      <path d={track} fill="none" stroke={ink} stroke-width="4" />
+      <circle r="8" fill="#FFC93C" stroke={ink} stroke-width="4">
+        <animateMotion dur={`${speed}s`} repeatCount="indefinite" path={track} />
+      </circle>
+    </g>
+  )}
+  <g class="isotope-body">
+    {around.map((n, i) => (
+      <circle cx={n.x} cy={n.y} r={n.r} fill={i % 2 ? other : skin.shade} stroke={ink} stroke-width="4.5" />
+    ))}
+    {role === 'student' && (
+      <g stroke={ink} stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M100 54V34" fill="none" />
+        <path d="M100 38c-4-15-17-18-26-16 1 11 11 20 26 16z" fill="#5BC98C" />
+        <path d="M100 34c3-13 13-17 23-15 0 11-9 19-23 15z" fill="#8ADFAF" />
+      </g>
+    )}
+    {role === 'collaborator' && (
+      <g stroke={ink} stroke-width="4" stroke-linecap="round">
+        <path d="M84 56 74 30M116 56l10-26" />
+        <circle cx="73" cy="27" r="7" fill="#FFC93C" /><circle cx="127" cy="27" r="7" fill="#FFC93C" />
+      </g>
+    )}
+    <circle cx="100" cy="100" r="48" fill={skin.body} stroke={ink} stroke-width="5" />
+    <path d="M66 84a37 37 0 0 1 16-18" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round" />
+    <circle cx="70" cy="112" r="6.5" fill="#FF7D6B" fill-opacity=".75" />
+    <circle cx="130" cy="112" r="6.5" fill="#FF7D6B" fill-opacity=".75" />
+    {mood === 'sleepy' ? (
+      <path d="M74 99q9 7 18 0M108 99q9 7 18 0" fill="none" stroke={skin.line} stroke-width="5" stroke-linecap="round" />
+    ) : (
+      <g class="isotope-eyes">
+        <circle cx="83" cy="96" r="12.5" fill="#fff" stroke={ink} stroke-width="4" />
+        <circle cx="117" cy="96" r="12.5" fill="#fff" stroke={ink} stroke-width="4" />
+        <g class="isotope-pupils">
+          <circle cx="83" cy="96" r="5.5" fill={ink} />
+          <circle cx="117" cy="96" r="5.5" fill={ink} />
+        </g>
+      </g>
+    )}
+    <path d={mouth} fill={filled ? ink : 'none'} stroke={filled ? ink : skin.line} stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    {role === 'advisor' && (
+      <g fill="none" stroke={ink} stroke-width="5">
+        <circle cx="82" cy="96" r="17" /><circle cx="118" cy="96" r="17" /><path d="M65 93l-12-5M135 93l12-5" stroke-linecap="round" />
+      </g>
+    )}
+    {role === 'engineer' && (
+      <g stroke={ink} stroke-width="5">
+        <path d="M51 96c0-66 98-66 98 0" fill="none" stroke-width="8" />
+        <rect x="41" y="88" width="17" height="30" rx="8" fill="#FFC93C" /><rect x="142" y="88" width="17" height="30" rx="8" fill="#FFC93C" />
+      </g>
+    )}
+    {role === 'researcher' && (
+      <g stroke={ink} stroke-width="4.5">
+        <path d="M56 78q44-22 88 0" fill="none" stroke-width="9" />
+        <rect x="70" y="56" width="27" height="20" rx="10" fill="#BFE6FF" /><rect x="103" y="56" width="27" height="20" rx="10" fill="#BFE6FF" />
+      </g>
+    )}
+    {role === 'lead' && (
+      <path d="M72 62 66 30l19 14 15-20 15 20 19-14-6 32q-28-13-56 0z" fill="#FFC93C" stroke={ink} stroke-width="5" stroke-linejoin="round" />
+    )}
+    {role === 'alumni' && (
+      <g stroke={ink} stroke-width="4.5" stroke-linejoin="round">
+        <path d="M74 50v14q26-12 52 0V50z" fill="#0E43CA" /><path d="M100 24 50 43l50 19 50-19z" fill="#0E43CA" />
+        <path d="M144 45v22" stroke-linecap="round" /><circle cx="144" cy="70" r="5" fill="#FFC93C" />
+      </g>
+    )}
+  </g>
+  {orbit && (
+    <g transform={`rotate(${tilt} 100 100)`} clip-path={`url(#${uid}f)`}>
+      <path d={track} fill="none" stroke={ink} stroke-width="4" />
+      <circle r="8" fill="#FFC93C" stroke={ink} stroke-width="4">
+        <animateMotion dur={`${speed}s`} repeatCount="indefinite" path={track} />
+      </circle>
+    </g>
+  )}
+</svg>

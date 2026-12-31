@@ -1,0 +1,22 @@
+---
+import Isotope from './Isotope.astro';
+import { site } from '../site';
+interface Props { text: string; dir: string }
+const { text, dir } = Astro.props;
+---
+<div class="panel empty">
+  <Isotope seed="nghi-ngoi" mood="sleepy" neutrons={4} />
+  <div>
+    <h2>{text}</h2>
+    <p>Thêm một file Markdown vào thư mục <code>content/{dir}</code> trên GitHub, nội dung sẽ tự hiện ở đây.</p>
+    <a class="btn" href={`${site.repo}/tree/${site.branch}/content/${dir}`}>Mở thư mục trên GitHub</a>
+  </div>
+</div>
+<style>
+  .empty { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 40px; padding: clamp(24px, 5vw, 48px); }
+  .empty :global(.isotope) { width: 170px; }
+  .empty div { flex: 1 1 300px; }
+  h2 { font-size: 1.5rem; }
+  p { margin-block: 10px 22px; color: var(--soft); max-width: 52ch; }
+  code { overflow-wrap: anywhere; }
+</style>

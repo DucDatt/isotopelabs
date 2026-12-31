@@ -1,0 +1,132 @@
+---
+import '@fontsource-variable/lexend';
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import mikademy from '../assets/mikademy.png';
+import { site, nav } from '../site';
+import { commit, builtAt } from '../lib/version';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { title, description = site.description, noindex } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Lab nghiên cứu AI của Mikademy`;
+const url = new URL(Astro.url.pathname, Astro.site);
+const here = Astro.url.pathname;
+const time = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(builtAt);
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0e43ca" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#noi-dung">Tới nội dung chính</a>
+    <canvas class="backdrop" data-dots data-base="#cdd8f8" data-hot="#6c86e2" aria-hidden="true"></canvas>
+
+    <header class="top">
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" width="38" height="38" alt="" />
+          <span>Isotope<b>Labs</b></span>
+        </a>
+        <a class="parent" href={site.parent.url} title="Lab trực thuộc Mikademy"><Image src={mikademy} alt="Mikademy" width={257} height={80} format="png" loading="eager" /></a>
+        <button class="menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+        <nav id="menu" aria-label="Chính">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={here.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main id="noi-dung"><slot /></main>
+
+    <footer>
+      <div class="wrap foot">
+        <div class="own">
+          <p>IsotopeLabs là lab nghiên cứu trực thuộc</p>
+          <a href={site.parent.url}><Image src={mikademy} alt="Mikademy" width={257} height={80} format="png" class="mika" /></a>
+        </div>
+        <ul>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+        <ul>
+          <li><a href={site.repo}>Mã nguồn trên GitHub</a></li>
+          <li><a href="/rss.xml">RSS</a></li>
+          <li><a href={site.parent.url}>mikademy.vn</a></li>
+          {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+        </ul>
+        <p class="build">
+          Cập nhật lúc {time}{commit && <>, phiên bản <a href={`${site.repo}/commit/${commit}`}>{commit.slice(0, 7)}</a></>}
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/dots';
+      import '../scripts/mascots';
+
+      const button = document.querySelector<HTMLButtonElement>('.menu')!;
+      const set = (open: boolean) => button.setAttribute('aria-expanded', String(open));
+      button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+      addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+          set(false);
+          button.focus();
+        }
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .top { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
+  .brand b { font-weight: 750; color: var(--blue); }
+  .brand:hover img { transform: rotate(-14deg) scale(1.08); }
+  .brand img { transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
+  .parent { margin-right: auto; padding-left: 16px; border-left: 2px solid #c3cff3; }
+  .parent img { width: 96px; height: auto; }
+  nav { display: flex; gap: 4px; }
+  nav a { color: var(--ink); text-decoration: none; font-weight: 500; padding: 9px 14px; border-radius: 12px; }
+  nav a:hover { background: var(--mist); }
+  nav a[aria-current] { background: var(--blue); color: #fff; }
+  .menu { display: none; background: #fff; border: var(--line); border-radius: 12px; font-weight: 600; padding: 8px 16px; min-height: 44px; cursor: pointer; }
+  @media (max-width: 420px) { .brand { font-size: 1.1rem; gap: 7px; } .parent { padding-left: 10px; } .parent img { width: 76px; } .bar { gap: 10px; } }
+  @media (max-width: 960px) {
+    .menu { display: block; }
+    nav { display: none; position: absolute; inset: 100% 0 auto; background: #fff; border-bottom: var(--line); padding: 12px 20px 20px; flex-direction: column; }
+    .menu[aria-expanded='true'] + nav { display: flex; }
+    nav a { padding: 13px 14px; font-size: 1.08rem; }
+  }
+  footer { background: #fff; border-top: var(--line); margin-top: 48px; }
+  .foot { display: grid; grid-template-columns: 2fr 1fr 1.3fr; gap: 32px; padding-block: 44px 28px; }
+  .own p { margin-bottom: 12px; }
+  .own a { display: inline-block; }
+  .mika { width: 154px; height: auto; }
+  .foot li a { display: inline-block; padding-block: 5px; color: var(--ink); text-decoration: none; }
+  .foot li a:hover { color: var(--blue); text-decoration: underline; }
+  .build { grid-column: 1 / -1; font-size: .88rem; color: var(--soft); border-top: 2px solid var(--mist); padding-top: 18px; }
+  @media (max-width: 700px) { .foot { grid-template-columns: 1fr 1fr; } .own { grid-column: 1 / -1; } }
+</style>

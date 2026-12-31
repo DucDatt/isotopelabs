@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import Isotope from '../../components/Isotope.astro';
+import NoticeRow from '../../components/NoticeRow.astro';
+import Empty from '../../components/Empty.astro';
+import { getAnnouncements } from '../../lib/content';
+const list = await getAnnouncements();
+---
+<Base title="Thông báo" description="Tin lab, sự kiện và tuyển thành viên của IsotopeLabs.">
+  <div class="wrap">
+    <header class="page-head">
+      <div><h1>Thông báo</h1><p>Tin lab, lịch sự kiện và các đợt tuyển thành viên.</p></div>
+      <Isotope seed="iso-e" neutrons={5} mood="wow" />
+    </header>
+    {list.length === 0 ? <Empty text="Chưa có thông báo nào" dir="announcements" /> : <div class="panel rows">{list.map((n) => <NoticeRow entry={n} heading="h2" />)}</div>}
+  </div>
+</Base>
+<style>.rows { overflow: hidden; } .rows > :global(* + *) { border-top: 2px solid var(--mist); }</style>

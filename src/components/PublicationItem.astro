@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import People from './People.astro';
+import { people } from '../lib/content';
+import { publicationTypes } from '../lib/labels';
+interface Props { entry: CollectionEntry<'publications'>; heading?: 'h2' | 'h3' }
+const { entry, heading: H = 'h3' } = Astro.props;
+const d = entry.data;
+const authors = await people(d.authors, entry.filePath ?? entry.id);
+const links = { paper: 'Trang bài báo', pdf: 'PDF', code: 'Mã nguồn', data: 'Dữ liệu', demo: 'Demo' } as const;
+---
+<article class="pub">
+  <span class="year">{d.date.getUTCFullYear()}</span>
+  <div>
+    <H><a href={`/nghien-cuu/${entry.id}/`}>{d.title}</a></H>
+    <p class="authors"><People list={authors} /></p>
+    <p class="venue">{publicationTypes[d.type]}: <i>{d.venue}</i></p>
+    <div class="tags">
+      {d.sample && <span class="tag sample">Mẫu</span>}
+      {d.topics.map((t) => <span class="tag">{t}</span>)}
+      {Object.entries(links).map(([k, label]) => d.links[k as keyof typeof links] && <a class="link" href={d.links[k as keyof typeof links]}>{label}</a>)}
+    </div>
+  </div>
+</article>
+<style>
+  .pub { display: grid; grid-template-columns: 84px 1fr; gap: 20px; padding: 22px 26px; }
+  .year { font-size: 1.5rem; font-weight: 700; color: var(--blue); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .pub :is(h2, h3) { font-size: 1.18rem; font-weight: 650; line-height: 1.35; }
+  .pub :is(h2, h3) a { color: var(--ink); text-decoration: none; }
+  .pub :is(h2, h3) a:hover { color: var(--blue); text-decoration: underline; }
+  .authors { margin-top: 6px; }
+  .venue { color: var(--soft); margin-bottom: 10px; }
+  .link { font-size: .9rem; font-weight: 600; padding: 2px 6px; }
+  @media (max-width: 560px) { .pub { grid-template-columns: 1fr; gap: 4px; padding: 20px; } .year { font-size: 1.1rem; } }
+</style>

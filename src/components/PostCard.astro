@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Isotope from './Isotope.astro';
+import { formatDate, isoDate } from '../lib/content';
+interface Props { entry: CollectionEntry<'posts'>; heading?: 'h2' | 'h3' }
+const { entry, heading: H = 'h3' } = Astro.props;
+const d = entry.data;
+let hash = 0;
+for (const c of entry.id) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+const bg = ['#0e43ca', '#6c86e2', '#ffc93c', '#dce4fb'][hash % 4];
+---
+<a class="card panel" href={`/bai-viet/${entry.id}/`}>
+  <div class="cover hop" style={`background-color:${bg}`}>
+    {d.cover ? <Image src={d.cover} alt="" width={640} height={360} /> : <Isotope seed={entry.id} neutrons={4} orbit={false} />}
+  </div>
+  <div class="body">
+    <p class="meta"><time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>{d.sample && <span class="tag sample">Mẫu</span>}</p>
+    <H>{d.title}</H>
+    <p class="muted">{d.summary}</p>
+  </div>
+</a>
+<style>
+  .card { display: flex; flex-direction: column; overflow: hidden; color: inherit; text-decoration: none; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+  .card:hover { transform: translateY(-5px) rotate(-.6deg); }
+  .card:hover :is(h2, h3) { color: var(--blue); }
+  .cover { height: 160px; border-bottom: var(--line); display: grid; place-items: end center; overflow: hidden; background-image: radial-gradient(#ffffff80 2px, transparent 2.5px); background-size: 20px 20px; }
+  .cover :global(.isotope) { width: 165px; margin-bottom: -34px; }
+  .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .body { padding: 20px 22px 24px; display: grid; gap: 8px; }
+  .body :is(h2, h3) { font-size: 1.2rem; font-weight: 650; }
+  .meta { display: flex; gap: 10px; align-items: center; font-size: .92rem; color: var(--soft); }
+</style>

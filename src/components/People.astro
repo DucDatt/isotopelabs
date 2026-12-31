@@ -1,0 +1,6 @@
+---
+import type { Person } from '../lib/content';
+interface Props { list: Person[] }
+const { list } = Astro.props;
+---
+{list.map((p, i) => (<>{i > 0 && ', '}{p.href ? <a href={p.href}>{p.name}</a> : p.name}</>))}

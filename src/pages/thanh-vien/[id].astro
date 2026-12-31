@@ -1,0 +1,65 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Isotope from '../../components/Isotope.astro';
+import PublicationItem from '../../components/PublicationItem.astro';
+import { getMembers, workOf, editUrl, formatDate } from '../../lib/content';
+import { roles } from '../../lib/labels';
+
+export async function getStaticPaths() {
+  return (await getMembers()).map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: CollectionEntry<'members'> };
+const d = m.data;
+const { Content } = await render(m);
+const { pubs, posts, honors } = await workOf(m.id);
+const linkNames = { website: 'Website', github: 'GitHub', scholar: 'Google Scholar', linkedin: 'LinkedIn', orcid: 'ORCID', email: 'Email' } as const;
+const links = (Object.keys(linkNames) as (keyof typeof linkNames)[])
+  .filter((k) => d.links[k])
+  .map((k) => ({ label: linkNames[k], href: k === 'email' ? `mailto:${d.links[k]}` : d.links[k]! }));
+---
+<Base title={d.name} description={`${d.name}, ${d.title ?? roles[d.role].one} tại IsotopeLabs.`}>
+  <div class="wrap page">
+    <a class="back" href="/thanh-vien/">← Thành viên</a>
+    <div class="panel profile">
+      <div class="face">
+        {d.photo ? <Image src={d.photo} alt={`Ảnh ${d.name}`} width={480} height={480} /> : <Isotope seed={m.id} neutrons={2 + pubs.length + posts.length} role={d.role} />}
+      </div>
+      <div>
+        <div class="tags"><span class="tag solid">{roles[d.role].one}</span>{d.sample && <span class="tag sample">Mẫu</span>}</div>
+        <h1>{d.name}</h1>
+        {d.title && <p class="muted">{d.title}</p>}
+        <div class="prose"><Content /></div>
+        {d.interests.length > 0 && <div class="tags">{d.interests.map((t) => <span class="tag">{t}</span>)}</div>}
+        {links.length > 0 && <p class="links">{links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+      </div>
+    </div>
+
+    {pubs.length > 0 && <section><h2>Công bố</h2><div class="panel rows">{pubs.map((p) => <PublicationItem entry={p} />)}</div></section>}
+    {posts.length > 0 && (
+      <section><h2>Bài viết</h2><ul class="panel list">{posts.map((p) => <li><a href={`/bai-viet/${p.id}/`}>{p.data.title}</a> <span class="muted">{formatDate(p.data.date)}</span></li>)}</ul></section>
+    )}
+    {honors.length > 0 && (
+      <section><h2>Vinh danh</h2><ul class="panel list">{honors.map((h) => <li><a href={`/vinh-danh/#${h.id}`}>{h.data.title}</a> <span class="muted">{formatDate(h.data.date)}</span></li>)}</ul></section>
+    )}
+    <p class="edit"><a href={editUrl(m.filePath)}>Sửa hồ sơ này trên GitHub</a></p>
+  </div>
+</Base>
+<style>
+  .page { padding-block: clamp(28px, 4vw, 48px); }
+  .profile { display: grid; grid-template-columns: 260px 1fr; gap: 24px 48px; padding: clamp(24px, 4vw, 48px); align-items: center; }
+  .face { width: min(260px, 100%); margin-inline: auto; }
+  .face img { width: 100%; height: auto; border-radius: 50%; border: var(--line); }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.9rem); margin-top: 10px; }
+  .prose { margin-block: 16px; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 16px; font-weight: 600; }
+  section { margin-top: 44px; }
+  h2 { font-size: 1.5rem; margin-bottom: 16px; }
+  .rows > :global(* + *) { border-top: 2px solid var(--mist); }
+  .list { padding: 14px 26px; }
+  .list li { padding-block: 10px; }
+  .list a { font-weight: 600; margin-right: 8px; }
+  .edit { margin-top: 32px; }
+  @media (max-width: 760px) { .profile { grid-template-columns: 1fr; } .face { width: 190px; } }
+</style>

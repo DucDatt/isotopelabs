@@ -1,0 +1,30 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import People from '../../components/People.astro';
+import { getPosts, people, formatDate, isoDate, editUrl } from '../../lib/content';
+export async function getStaticPaths() {
+  return (await getPosts()).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props as { p: CollectionEntry<'posts'> };
+const d = p.data;
+const { Content } = await render(p);
+const authors = await people(d.authors, p.filePath ?? p.id);
+---
+<Base title={d.title} description={d.summary}>
+  <article class="wrap article">
+    <a class="back" href="/bai-viet/">← Bài viết</a>
+    <div class="panel">
+      <header>
+        <div class="tags">{d.sample && <span class="tag sample">Mẫu</span>}{d.tags.map((t) => <span class="tag">{t}</span>)}</div>
+        <h1>{d.title}</h1>
+        <p class="muted"><time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>{authors.length > 0 && <>, <People list={authors} /></>}</p>
+      </header>
+      {d.cover && <Image class="cover" src={d.cover} alt="" width={1200} />}
+      <div class="prose"><Content /></div>
+      <p class="edit"><a href={editUrl(p.filePath)}>Sửa bài này trên GitHub</a></p>
+    </div>
+  </article>
+</Base>
+<style>.cover { border-radius: 14px; border: var(--line); height: auto; margin-bottom: 28px; } .edit { margin-top: 36px; }</style>

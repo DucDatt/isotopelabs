@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels: { app: web }
+spec:
+  # Mỗi pod tự build riêng. Giữ 1 pod để HTML và file /_astro/ luôn cùng một bản.
+  replicas: 1
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        - name: seed
+          image: ghcr.io/akademy-dev/isotopelabs
+          imagePullPolicy: Always
+          args: [sync-site, seed]
+          securityContext: &locked
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          volumeMounts:
+            - { name: site, mountPath: /site }
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.31-alpine-slim
+          ports:
+            - { name: http, containerPort: 8080 }
+          securityContext:
+            runAsUser: 101
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+          volumeMounts:
+            - { name: site, mountPath: /site, readOnly: true }
+            - { name: nginx, mountPath: /etc/nginx/conf.d, readOnly: true }
+            - { name: nginx-tmp, mountPath: /tmp }
+        - name: sync
+          image: ghcr.io/akademy-dev/isotopelabs
+          imagePullPolicy: Always
+          env:
+            - { name: REPO_URL, value: "https://github.com/akademy-dev/isotopelabs.git" }
+            - { name: BRANCH, value: main }
+            - { name: INTERVAL, value: "60" }
+          securityContext: *locked
+          # Vòng lặp chạm vào /tmp/alive sau mỗi lượt; đứng quá 20 phút thì khởi động lại.
+          livenessProbe:
+            exec:
+              command: [bash, -c, '[ -z "$(find /tmp/alive -mmin +20)" ]']
+            initialDelaySeconds: 600
+            periodSeconds: 60
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: "2", memory: 1536Mi }
+          volumeMounts:
+            - { name: site, mountPath: /site }
+      volumes:
+        - name: site
+          emptyDir: { sizeLimit: 2Gi }
+        - name: nginx-tmp
+          emptyDir: {}
+        - name: nginx
+          configMap: { name: nginx }

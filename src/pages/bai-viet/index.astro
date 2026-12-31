@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import Isotope from '../../components/Isotope.astro';
+import PostCard from '../../components/PostCard.astro';
+import Empty from '../../components/Empty.astro';
+import { getPosts } from '../../lib/content';
+const posts = await getPosts();
+---
+<Base title="Bài viết" description="Ghi chép, hướng dẫn và câu chuyện nghiên cứu từ IsotopeLabs.">
+  <div class="wrap">
+    <header class="page-head">
+      <div><h1>Bài viết</h1><p>Ghi chép, hướng dẫn và câu chuyện phía sau các nghiên cứu của lab.</p></div>
+      <Isotope seed="iso-h" neutrons={4} role="collaborator" />
+    </header>
+    {posts.length === 0 ? <Empty text="Chưa có bài viết nào" dir="posts" /> : <div class="grid">{posts.map((p) => <PostCard entry={p} heading="h2" />)}</div>}
+  </div>
+</Base>
+<style>.grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }</style>

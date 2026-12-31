@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import Isotope from '../components/Isotope.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+import PostCard from '../components/PostCard.astro';
+import NoticeRow from '../components/NoticeRow.astro';
+import MemberTile from '../components/MemberTile.astro';
+import { render } from 'astro:content';
+import { site } from '../site';
+import { getAnnouncements, getAreas, getHonors, getMembers, getPosts, getPublications, people, formatDate } from '../lib/content';
+
+const [members, pubs, posts, notices, honors, areas] = await Promise.all([
+  getMembers(), getPublications(), getPosts(), getAnnouncements(), getHonors(), getAreas(),
+]);
+const topPubs = [...pubs].sort((a, b) => Number(b.data.featured) - Number(a.data.featured)).slice(0, 3);
+const areaCards = await Promise.all(areas.map(async (a) => ({ a, Content: (await render(a)).Content })));
+const topHonors = await Promise.all(
+  honors.slice(0, 3).map(async (h) => ({ h, who: await people(h.data.recipients, h.id) })),
+);
+---
+<Base>
+  <section class="hero">
+    <canvas data-dots data-base="#4a72e0" data-hot="#ffffff" data-size="1.9" data-electrons="3" data-electron-x="0.74" aria-hidden="true"></canvas>
+    <div class="wrap hero-in">
+      <div class="copy">
+        <h1>Nghiên cứu AI để dùng được ngoài đời</h1>
+        <p>IsotopeLabs là lab nghiên cứu của Mikademy. Chúng tôi nghiên cứu AI, công bố kết quả và đưa chúng vào các ứng dụng thực tế.</p>
+        <div class="cta">
+          <a class="btn spark" href="/nghien-cuu/">Xem nghiên cứu</a>
+          <a class="btn light" href="/thanh-vien/">Gặp các thành viên</a>
+        </div>
+      </div>
+      <div class="crew" aria-hidden="true">
+        <Isotope seed="iso-j" neutrons={7} role="researcher" class="big" />
+        <Isotope seed="iso-c" neutrons={3} role="engineer" class="left" />
+        <Isotope seed="iso-k" neutrons={2} role="student" class="right" />
+      </div>
+    </div>
+  </section>
+
+  {notices.length > 0 && (
+    <section class="wrap section">
+      <div class="section-head"><h2>Thông báo mới</h2><a class="more" href="/thong-bao/">Tất cả thông báo</a></div>
+      <div class="panel rows">{notices.slice(0, 3).map((n) => <NoticeRow entry={n} />)}</div>
+    </section>
+  )}
+
+  {areaCards.length > 0 && (
+    <section class="wrap section">
+      <div class="section-head"><h2>Hướng nghiên cứu</h2></div>
+      <div class="areas">
+        {areaCards.map(({ a, Content }) => (
+          <div class="area">
+            <h3>{a.data.title}</h3>
+            <Content />
+            {a.data.sample && <span class="tag sample">Mẫu</span>}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {topPubs.length > 0 && (
+    <section class="wrap section">
+      <div class="section-head"><h2>Nghiên cứu nổi bật</h2><a class="more" href="/nghien-cuu/">Tất cả công bố</a></div>
+      <div class="panel rows">{topPubs.map((p) => <PublicationItem entry={p} />)}</div>
+    </section>
+  )}
+
+  {members.length > 0 && (
+    <section class="wrap section">
+      <div class="section-head"><h2>Cùng một nguyên tố, nhiều đồng vị</h2><a class="more" href="/thanh-vien/">Tất cả thành viên</a></div>
+      <div class="grid four">{members.slice(0, 4).map((m) => <MemberTile entry={m} />)}</div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section class="wrap section">
+      <div class="section-head"><h2>Bài viết</h2><a class="more" href="/bai-viet/">Tất cả bài viết</a></div>
+      <div class="grid three">{posts.slice(0, 3).map((p) => <PostCard entry={p} />)}</div>
+    </section>
+  )}
+
+  {topHonors.length > 0 && (
+    <section class="wrap section">
+      <div class="section-head"><h2>Vinh danh</h2><a class="more" href="/vinh-danh/">Bảng vinh danh</a></div>
+      <ul class="grid three honors">
+        {topHonors.map(({ h, who }) => (
+          <li>
+            <h3>{h.data.title}</h3>
+            <p>{who.map((w) => w.name).join(', ')}</p>
+            <p class="when">{formatDate(h.data.date)} {h.data.sample && <span class="tag sample">Mẫu</span>}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="wrap section">
+    <div class="open">
+      <div>
+        <h2>Website này mở mã nguồn</h2>
+        <p>Mọi nội dung là file Markdown trên GitHub. Thay đổi được gộp vào nhánh <code>{site.branch}</code> sẽ tự lên website sau vài phút.</p>
+        <a class="btn light" href={site.repo}>Mở repo trên GitHub</a>
+      </div>
+      <Isotope seed="iso-c" neutrons={5} mood="wow" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; background: var(--blue); color: #fff; border-bottom: var(--line); overflow: hidden; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero canvas { mask-image: linear-gradient(90deg, #0005 30%, #000 62%); }
+  .hero-in { position: relative; display: grid; grid-template-columns: 1.08fr 1fr; gap: 32px; align-items: center; min-height: min(640px, 82vh); padding-block: 56px; }
+  h1 { font-size: clamp(2.5rem, 5.6vw, 4.5rem); font-weight: 750; line-height: 1.12; }
+  .copy p { font-size: clamp(1.05rem, 1.5vw, 1.24rem); max-width: 46ch; margin-block: 22px 32px; color: #e8eeff; }
+  .cta { display: flex; flex-wrap: wrap; gap: 16px; }
+  .crew { position: relative; aspect-ratio: 1; width: min(100%, 500px); margin-inline: auto; }
+  .crew :global(svg) { position: absolute; }
+  .crew :global(.big) { width: 68%; left: 16%; top: 4%; }
+  .crew :global(.left) { width: 42%; left: -3%; bottom: 3%; }
+  .crew :global(.right) { width: 38%; right: 0; bottom: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .crew :global(svg) { animation: float 5s ease-in-out infinite alternate; }
+    .crew :global(.left) { animation-duration: 3.8s; animation-delay: -1s; }
+    .crew :global(.right) { animation-duration: 4.4s; animation-delay: -2.5s; }
+  }
+  @keyframes float { from { translate: 0 -7px; } to { translate: 0 9px; } }
+  @media (max-width: 800px) {
+    .hero-in { grid-template-columns: 1fr; min-height: 0; padding-block: 40px 28px; gap: 12px; }
+    .hero canvas { mask-image: linear-gradient(180deg, #0005 45%, #000 65%); }
+    .crew { width: min(78%, 330px); }
+  }
+  .section + .section { padding-top: 0; }
+  .rows > :global(* + *) { border-top: 2px solid var(--mist); }
+  .rows { overflow: hidden; }
+  .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 40px; }
+  .area { border-top: 6px solid var(--blue); padding-block: 18px 24px; background: var(--paper); }
+  .area:nth-child(3n + 2) { border-color: var(--spark); }
+  .area:nth-child(3n) { border-color: var(--coral); }
+  .area h3 { font-size: 1.35rem; margin-bottom: 8px; }
+  .area .tag { margin-top: 10px; }
+  .grid { display: grid; gap: 22px; }
+  .four { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .three { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .honors li { background: var(--spark); border: var(--line); border-radius: var(--radius); padding: 22px 24px; }
+  .honors p { margin-top: 6px; }
+  .honors .when { font-size: .92rem; }
+  .honors .tag.sample { background: #fff; }
+  .open { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; background: var(--blue); color: #fff; border: var(--line); border-radius: 32px; padding: clamp(28px, 5vw, 56px); }
+  .open div { flex: 1 1 320px; }
+  .open p { margin-block: 14px 26px; max-width: 54ch; color: #e8eeff; }
+  .open :global(.isotope) { width: 190px; }
+</style>

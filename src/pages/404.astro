@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Isotope from '../components/Isotope.astro';
+---
+<Base title="Không tìm thấy trang" noindex>
+  <div class="wrap lost">
+    <Isotope seed="iso-e" neutrons={6} mood="wow" />
+    <h1>Trang này đã phân rã</h1>
+    <p>Địa chỉ không tồn tại hoặc nội dung đã được chuyển đi nơi khác.</p>
+    <a class="btn" href="/">Về trang chủ</a>
+  </div>
+</Base>
+<style>
+  .lost { display: grid; justify-items: center; text-align: center; gap: 18px; padding-block: 64px; }
+  .lost :global(.isotope) { width: 220px; }
+</style>
